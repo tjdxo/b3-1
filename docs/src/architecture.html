@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>B3-1 아키텍처 다이어그램 (architecture.png 원본)</title>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  svg { display: block; }
+  text { font-family: 'Malgun Gothic', 'Segoe UI', sans-serif; fill: #1f2933; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1A73E8"/>
+    </marker>
+    <marker id="arrOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#C7511F"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arrGray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1000" fill="#ffffff"/>
+
+  <!-- 제목 -->
+  <text x="30" y="56" font-size="30" font-weight="700">B3-1 웹 서비스 인프라 아키텍처</text>
+  <text x="30" y="90" font-size="16" style="fill:#52606d">외부 → Internet Gateway → Route Table → Public Subnet → Security Group → EC2(Nginx) 트래픽 흐름</text>
+
+  <!-- IAM -->
+  <rect x="30" y="130" width="420" height="205" rx="8" fill="#ffffff" stroke="#232F3E" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="50" y="161" font-size="17" font-weight="700">IAM 사용자 b3-1-lab-user</text>
+  <text x="50" y="186" font-size="14">콘솔 로그인 주체 (루트 계정 미사용)</text>
+  <text x="50" y="210" font-size="14">정책: b3-1-lab-least-privilege</text>
+  <text x="50" y="233" font-size="13.5">· EC2 / VPC / Security Group 작업만 허용</text>
+  <text x="50" y="255" font-size="13.5">· 서울 리전 한정, t2 · t3.micro 만 실행 가능</text>
+  <text x="50" y="277" font-size="13.5">· AdministratorAccess · S3 · RDS 권한 없음</text>
+  <text x="50" y="304" font-size="12.5" style="fill:#52606d">IAM = 누가 리소스를 관리할 수 있는가</text>
+  <text x="50" y="322" font-size="12.5" style="fill:#52606d">Security Group = 어떤 패킷이 통과할 수 있는가</text>
+  <line x1="450" y1="230" x2="478" y2="230" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrGray)"/>
+
+  <!-- AWS Cloud / Region -->
+  <rect x="480" y="120" width="1090" height="700" rx="8" fill="#fafbfc" stroke="#232F3E" stroke-width="2"/>
+  <text x="496" y="147" font-size="16" font-weight="700">AWS Cloud · 리전 ap-northeast-2 (서울)</text>
+
+  <!-- VPC -->
+  <rect x="570" y="165" width="975" height="635" rx="8" fill="#f7f2ff" stroke="#8C4FFF" stroke-width="2.5"/>
+  <text x="586" y="193" font-size="16" font-weight="700" style="fill:#5b21b6">VPC b3-1-vpc · 10.0.0.0/16</text>
+
+  <!-- Route Table -->
+  <rect x="690" y="215" width="340" height="125" rx="6" fill="#ffffff" stroke="#8C4FFF" stroke-width="2"/>
+  <text x="706" y="241" font-size="15" font-weight="700" style="fill:#5b21b6">Route Table · b3-1-public-rt</text>
+  <line x1="706" y1="250" x2="1014" y2="250" stroke="#d9c8ff" stroke-width="1"/>
+  <text x="706" y="272" font-size="14">10.0.0.0/16</text>
+  <text x="826" y="272" font-size="14">→  local</text>
+  <text x="706" y="297" font-size="14" font-weight="700">0.0.0.0/0</text>
+  <text x="826" y="297" font-size="14" font-weight="700">→  igw (b3-1-igw)</text>
+  <text x="706" y="324" font-size="12.5" style="fill:#52606d">Public Subnet 에 명시적 연결 (Association)</text>
+  <line x1="860" y1="340" x2="860" y2="380" stroke="#8C4FFF" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- SG 규칙 -->
+  <rect x="1070" y="215" width="450" height="125" rx="6" fill="#ffffff" stroke="#DD344C" stroke-width="2"/>
+  <text x="1086" y="241" font-size="15" font-weight="700" style="fill:#b0182f">Security Group 규칙 · b3-1-web-sg</text>
+  <line x1="1086" y1="250" x2="1504" y2="250" stroke="#f5c2ca" stroke-width="1"/>
+  <text x="1086" y="272" font-size="14">인바운드  TCP 80 (HTTP)</text>
+  <text x="1296" y="272" font-size="14" font-weight="700">←  0.0.0.0/0</text>
+  <text x="1086" y="297" font-size="14">인바운드  TCP 22 (SSH)</text>
+  <text x="1296" y="297" font-size="14" font-weight="700">←  내 IP/32 만</text>
+  <text x="1086" y="324" font-size="12.5" style="fill:#52606d">아웃바운드 전체 허용(기본) · 전체 포트 인바운드 개방 없음</text>
+  <line x1="1290" y1="340" x2="1290" y2="455" stroke="#DD344C" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- Public Subnet -->
+  <rect x="690" y="380" width="840" height="400" rx="8" fill="#f2f8e8" stroke="#7AA116" stroke-width="2.5"/>
+  <text x="706" y="407" font-size="15" font-weight="700" style="fill:#4d6b0c">Public Subnet b3-1-public-subnet · 10.0.1.0/24 · AZ ap-northeast-2a</text>
+  <text x="706" y="429" font-size="13" style="fill:#4d6b0c">퍼블릭 IPv4 주소 자동 할당 활성화</text>
+
+  <!-- Security Group -->
+  <rect x="1010" y="455" width="500" height="305" rx="8" fill="#fff7f8" stroke="#DD344C" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <text x="1026" y="481" font-size="14" font-weight="700" style="fill:#b0182f">Security Group b3-1-web-sg (인스턴스 단위 방화벽 · 상태 저장)</text>
+
+  <!-- EC2 -->
+  <rect x="1100" y="500" width="385" height="240" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="2.5"/>
+  <text x="1120" y="531" font-size="17" font-weight="700" style="fill:#b45309">EC2 인스턴스 b3-1-web</text>
+  <text x="1120" y="557" font-size="14">t3.micro · Ubuntu Server LTS</text>
+  <text x="1120" y="580" font-size="14">EBS gp3 8GiB (루트 볼륨)</text>
+  <text x="1120" y="603" font-size="14">퍼블릭 IP x.x.x.x  /  사설 IP 10.0.1.x</text>
+  <rect x="1120" y="620" width="345" height="100" rx="6" fill="#fff4e8" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="1136" y="646" font-size="15" font-weight="700" style="fill:#b45309">Nginx  :80</text>
+  <text x="1136" y="671" font-size="14">GET /            →  200  Hello Cloud</text>
+  <text x="1136" y="695" font-size="14">GET /health  →  200  OK</text>
+
+  <!-- 외부 사용자 -->
+  <rect x="30" y="385" width="250" height="100" rx="8" fill="#eef5ff" stroke="#1A73E8" stroke-width="2"/>
+  <text x="155" y="416" font-size="16" font-weight="700" text-anchor="middle">외부 사용자</text>
+  <text x="155" y="440" font-size="14" text-anchor="middle">브라우저 / curl</text>
+  <text x="155" y="464" font-size="12.5" text-anchor="middle" style="fill:#52606d">GET http://&lt;퍼블릭IP&gt;/health</text>
+
+  <!-- 관리자 PC -->
+  <rect x="30" y="715" width="250" height="100" rx="8" fill="#fff6ee" stroke="#C7511F" stroke-width="2"/>
+  <text x="155" y="746" font-size="16" font-weight="700" text-anchor="middle">관리자 PC (학습자)</text>
+  <text x="155" y="770" font-size="14" text-anchor="middle">공인 IP = 내 IP/32</text>
+  <text x="155" y="794" font-size="12.5" text-anchor="middle" style="fill:#52606d">ssh -i b3-1-key.pem ubuntu@IP</text>
+
+  <!-- Internet -->
+  <ellipse cx="385" cy="600" rx="75" ry="62" fill="#ffffff" stroke="#52606d" stroke-width="2"/>
+  <text x="385" y="606" font-size="17" font-weight="700" text-anchor="middle">Internet</text>
+
+  <!-- 사용자/관리자 → Internet -->
+  <path d="M280,435 C345,435 385,475 385,536" fill="none" stroke="#1A73E8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <path d="M280,765 C345,765 385,725 385,664" fill="none" stroke="#C7511F" stroke-width="3" marker-end="url(#arrOrange)"/>
+
+  <!-- Internet Gateway -->
+  <rect x="500" y="455" width="140" height="205" rx="10" fill="#ffffff" stroke="#8C4FFF" stroke-width="2.5"/>
+  <text x="570" y="490" font-size="15" font-weight="700" text-anchor="middle" style="fill:#5b21b6">Internet</text>
+  <text x="570" y="509" font-size="15" font-weight="700" text-anchor="middle" style="fill:#5b21b6">Gateway</text>
+  <text x="570" y="528" font-size="13" text-anchor="middle" style="fill:#5b21b6">b3-1-igw</text>
+  <text x="570" y="545" font-size="11.5" text-anchor="middle" style="fill:#52606d">퍼블릭↔사설 IP NAT</text>
+
+  <!-- Internet → IGW -->
+  <line x1="443" y1="560" x2="498" y2="560" stroke="#1A73E8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <line x1="459" y1="595" x2="498" y2="595" stroke="#C7511F" stroke-width="3" marker-end="url(#arrOrange)"/>
+  <line x1="500" y1="640" x2="446" y2="640" stroke="#2E7D32" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#arrGreen)"/>
+
+  <!-- IGW 통과 구간(박스 내부 점선) -->
+  <line x1="500" y1="560" x2="640" y2="560" stroke="#1A73E8" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.45"/>
+  <line x1="500" y1="595" x2="640" y2="595" stroke="#C7511F" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.45"/>
+  <line x1="500" y1="640" x2="640" y2="640" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.45"/>
+
+  <!-- IGW → EC2 -->
+  <line x1="640" y1="560" x2="1098" y2="560" stroke="#1A73E8" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <line x1="640" y1="595" x2="1098" y2="595" stroke="#C7511F" stroke-width="3" marker-end="url(#arrOrange)"/>
+  <line x1="1100" y1="640" x2="642" y2="640" stroke="#2E7D32" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#arrGreen)"/>
+
+  <!-- 흐름 라벨 -->
+  <text x="716" y="551" font-size="13.5" font-weight="700" style="fill:#1A73E8">HTTP :80  (누구나)</text>
+  <text x="716" y="586" font-size="13.5" font-weight="700" style="fill:#C7511F">SSH :22  (내 IP/32 만)</text>
+  <text x="716" y="631" font-size="13.5" font-weight="700" style="fill:#2E7D32">아웃바운드 (apt · curl https://example.com)</text>
+
+  <!-- SG 경계 통과 표시 -->
+  <circle cx="1010" cy="560" r="10" fill="#ffffff" stroke="#1A73E8" stroke-width="2"/>
+  <text x="1010" y="565" font-size="13" font-weight="700" text-anchor="middle" style="fill:#1A73E8">✓</text>
+  <circle cx="1010" cy="595" r="10" fill="#ffffff" stroke="#C7511F" stroke-width="2"/>
+  <text x="1010" y="600" font-size="13" font-weight="700" text-anchor="middle" style="fill:#C7511F">✓</text>
+
+  <!-- 단계 번호 -->
+  <g font-size="15" font-weight="700" text-anchor="middle">
+    <circle cx="330" cy="455" r="13" fill="#1f2933"/><text x="330" y="460" style="fill:#ffffff">1</text>
+    <circle cx="570" cy="455" r="13" fill="#1f2933"/><text x="570" y="460" style="fill:#ffffff">2</text>
+    <circle cx="1010" cy="528" r="13" fill="#1f2933"/><text x="1010" y="533" style="fill:#ffffff">3</text>
+    <circle cx="1465" cy="620" r="13" fill="#1f2933"/><text x="1465" y="625" style="fill:#ffffff">4</text>
+    <circle cx="1030" cy="215" r="13" fill="#1f2933"/><text x="1030" y="220" style="fill:#ffffff">5</text>
+  </g>
+
+  <!-- 하단 설명 -->
+  <rect x="30" y="840" width="1540" height="140" rx="8" fill="#f6f7f9" stroke="#d0d4da" stroke-width="1.5"/>
+  <text x="50" y="868" font-size="15" font-weight="700">트래픽 흐름 (외부 → 서비스 → 외부)</text>
+  <text x="50" y="893" font-size="13.5">(1) 외부 사용자가 http://&lt;퍼블릭IP&gt;/health 요청   →   (2) Internet Gateway 가 퍼블릭 IP 를 인스턴스 사설 IP(10.0.1.x)로 변환해 VPC 안으로 전달</text>
+  <text x="50" y="916" font-size="13.5">(3) Security Group 이 인바운드 TCP 80 (0.0.0.0/0) 을 허용   →   (4) EC2 의 Nginx 가 200 OK 응답</text>
+  <text x="50" y="939" font-size="13.5">(5) 응답은 Route Table 의 0.0.0.0/0 → igw 경로로 Internet Gateway 를 거쳐 사용자에게 돌아간다 (SG 는 상태 저장이라 응답 트래픽은 자동 허용)</text>
+
+  <line x1="50" y1="962" x2="90" y2="962" stroke="#1A73E8" stroke-width="3"/>
+  <text x="98" y="967" font-size="13">HTTP 80</text>
+  <line x1="180" y1="962" x2="220" y2="962" stroke="#C7511F" stroke-width="3"/>
+  <text x="228" y="967" font-size="13">SSH 22 (내 IP/32)</text>
+  <line x1="370" y1="962" x2="410" y2="962" stroke="#2E7D32" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="418" y="967" font-size="13">아웃바운드</text>
+  <line x1="510" y1="962" x2="550" y2="962" stroke="#8C4FFF" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="558" y="967" font-size="13">연결 · 적용 관계</text>
+  <line x1="690" y1="962" x2="730" y2="962" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="738" y="967" font-size="13">리소스 관리 (콘솔/API)</text>
+</svg>
+</body>
+</html>
