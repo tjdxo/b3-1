@@ -1,0 +1,15 @@
+# SSH 키 / 자격 증명은 절대 커밋하지 않는다
+*.pem
+*.ppk
+*.key
+.env
+.aws/
+*credentials*.csv
+*accessKeys*.csv
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
